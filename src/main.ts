@@ -1,19 +1,32 @@
 import './style.css';
+import { mountList } from './list-component';
+import { assertNever } from './never';
 import { renderProposal } from './proposal';
-import {
-  loadTodos,
-  addTodo,
-  toggleTodo,
-  deleteTodo,
-  editTodo,
-} from './todos';
-import type { TodoItem } from './todos';
+import { mountReviewBoard } from './review-board';
+import { SEED_TODOS, TODO_STORAGE_KEY } from './todos';
 
 type Tab = 'proposal' | 'todo';
 
-let currentTab: Tab = 'proposal';
-let todos: TodoItem[] = [];
-let editingId: string | null = null;
+function activateTab(tab: Tab): void {
+  switch (tab) {
+    case 'proposal':
+    case 'todo':
+      break;
+    default:
+      assertNever(tab);
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.tab-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.tab === tab);
+  });
+  document.getElementById('panel-proposal')?.classList.toggle('active', tab === 'proposal');
+  document.getElementById('panel-todo')?.classList.toggle('active', tab === 'todo');
+}
+
+function parseTab(value: string | undefined): Tab | null {
+  if (value === 'proposal' || value === 'todo') return value;
+  return null;
+}
 
 function renderApp(): void {
   const app = document.getElementById('app');
@@ -33,20 +46,20 @@ function renderApp(): void {
     </header>
 
     <nav class="tabs">
-      <button class="tab-btn ${currentTab === 'proposal' ? 'active' : ''}" data-tab="proposal">
+      <button class="tab-btn active" data-tab="proposal">
         提案 · 审阅状态板
       </button>
-      <button class="tab-btn ${currentTab === 'todo' ? 'active' : ''}" data-tab="todo">
+      <button class="tab-btn" data-tab="todo">
         待办清单
       </button>
     </nav>
 
-    <section class="tab-panel ${currentTab === 'proposal' ? 'active' : ''}" id="panel-proposal">
+    <section class="tab-panel active" id="panel-proposal">
       ${renderProposal()}
     </section>
 
-    <section class="tab-panel ${currentTab === 'todo' ? 'active' : ''}" id="panel-todo">
-      ${renderTodoPanel()}
+    <section class="tab-panel" id="panel-todo">
+      <div id="todo-mount"></div>
     </section>
 
     <footer class="site-footer">
@@ -54,179 +67,31 @@ function renderApp(): void {
     </footer>
   `;
 
-  bindEvents();
-}
-
-function renderTodoPanel(): string {
-  const doneCount = todos.filter((t) => t.done).length;
-  const totalCount = todos.length;
-
-  const itemsHtml = todos.length === 0
-    ? '<div class="todo-empty">暂无待办事项，添加一个吧 ✦</div>'
-    : todos.map((t) => renderTodoItem(t)).join('');
-
-  return /* html */ `
-    <div class="todo-header">
-      <h2>待办清单</h2>
-      <span class="todo-stats">${doneCount} / ${totalCount} 完成</span>
-    </div>
-    <div class="todo-input-row">
-      <input
-        class="todo-input"
-        type="text"
-        placeholder="添加新的待办事项…"
-        id="todo-new-input"
-      />
-      <button class="todo-add-btn" id="todo-add-btn">添加</button>
-    </div>
-    <ul class="todo-list">
-      ${itemsHtml}
-    </ul>
-  `;
-}
-
-function renderTodoItem(t: TodoItem): string {
-  const isEditing = editingId === t.id;
-
-  const textPart = isEditing
-    ? `<input class="todo-text-editing" type="text" value="${escapeAttr(t.text)}" data-edit-id="${t.id}" />`
-    : `<span class="todo-text" data-dblclick-id="${t.id}">${escapeHtml(t.text)}</span>`;
-
-  return /* html */ `
-    <li class="todo-item ${t.done ? 'done' : ''}" data-id="${t.id}">
-      <div
-        class="todo-checkbox ${t.done ? 'checked' : ''}"
-        data-toggle-id="${t.id}"
-      >${t.done ? '✓' : ''}</div>
-      ${textPart}
-      <div class="todo-actions">
-        ${isEditing
-          ? `<button class="todo-action-btn" data-save-id="${t.id}" title="保存">✓</button>`
-          : `<button class="todo-action-btn" data-edit-id-btn="${t.id}" title="编辑">✎</button>`
-        }
-        <button class="todo-action-btn delete" data-delete-id="${t.id}" title="删除">✕</button>
-      </div>
-    </li>
-  `;
-}
-
-function escapeHtml(s: string): string {
-  const div = document.createElement('div');
-  div.textContent = s;
-  return div.innerHTML;
-}
-
-function escapeAttr(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-function bindEvents(): void {
   document.querySelectorAll<HTMLButtonElement>('.tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const tab = btn.dataset.tab as Tab | undefined;
-      if (tab) {
-        currentTab = tab;
-        renderApp();
-      }
+      const tab = parseTab(btn.dataset.tab);
+      if (tab) activateTab(tab);
     });
   });
 
-  const newInput = document.getElementById('todo-new-input') as HTMLInputElement | null;
-  const addBtn = document.getElementById('todo-add-btn');
+  const reviewRoot = document.getElementById('review-board-root');
+  if (reviewRoot) mountReviewBoard(reviewRoot);
 
-  if (addBtn && newInput) {
-    addBtn.addEventListener('click', () => {
-      if (newInput.value.trim()) {
-        todos = addTodo(todos, newInput.value);
-        renderApp();
-        focusTodoInput();
-      }
-    });
-
-    newInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && newInput.value.trim()) {
-        todos = addTodo(todos, newInput.value);
-        renderApp();
-        focusTodoInput();
-      }
+  const todoRoot = document.getElementById('todo-mount');
+  if (todoRoot) {
+    mountList(todoRoot, {
+      storageKey: TODO_STORAGE_KEY,
+      seedItems: SEED_TODOS,
+      themeAttr: 'neo-brutal',
+      labels: {
+        title: '待办清单',
+        addPlaceholder: '添加新的待办事项…',
+        addButton: '添加',
+        empty: '暂无待办事项，添加一个吧 ✦',
+        stats: (done, total) => `${done} / ${total} 完成`,
+      },
     });
   }
-
-  document.querySelectorAll<HTMLElement>('[data-toggle-id]').forEach((el) => {
-    el.addEventListener('click', () => {
-      const id = el.dataset.toggleId!;
-      todos = toggleTodo(todos, id);
-      renderApp();
-    });
-  });
-
-  document.querySelectorAll<HTMLElement>('[data-delete-id]').forEach((el) => {
-    el.addEventListener('click', () => {
-      const id = el.dataset.deleteId!;
-      todos = deleteTodo(todos, id);
-      renderApp();
-    });
-  });
-
-  document.querySelectorAll<HTMLElement>('[data-edit-id-btn]').forEach((el) => {
-    el.addEventListener('click', () => {
-      editingId = el.dataset.editIdBtn!;
-      renderApp();
-      const editInput = document.querySelector<HTMLInputElement>(`[data-edit-id="${editingId}"]`);
-      if (editInput) {
-        editInput.focus();
-        editInput.selectionStart = editInput.value.length;
-      }
-    });
-  });
-
-  document.querySelectorAll<HTMLElement>('[data-dblclick-id]').forEach((el) => {
-    el.addEventListener('dblclick', () => {
-      editingId = el.dataset.dblclickId!;
-      renderApp();
-      const editInput = document.querySelector<HTMLInputElement>(`[data-edit-id="${editingId}"]`);
-      if (editInput) {
-        editInput.focus();
-        editInput.selectionStart = editInput.value.length;
-      }
-    });
-  });
-
-  document.querySelectorAll<HTMLElement>('[data-save-id]').forEach((el) => {
-    el.addEventListener('click', () => {
-      const id = el.dataset.saveId!;
-      commitEdit(id);
-    });
-  });
-
-  document.querySelectorAll<HTMLInputElement>('.todo-text-editing').forEach((input) => {
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        const id = input.dataset.editId!;
-        commitEdit(id);
-      } else if (e.key === 'Escape') {
-        editingId = null;
-        renderApp();
-      }
-    });
-  });
 }
 
-function commitEdit(id: string): void {
-  const input = document.querySelector<HTMLInputElement>(`[data-edit-id="${id}"]`);
-  if (input && input.value.trim()) {
-    todos = editTodo(todos, id, input.value);
-  }
-  editingId = null;
-  renderApp();
-}
-
-function focusTodoInput(): void {
-  setTimeout(() => {
-    const input = document.getElementById('todo-new-input') as HTMLInputElement | null;
-    if (input) input.focus();
-  }, 0);
-}
-
-todos = loadTodos();
 renderApp();
