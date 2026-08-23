@@ -314,45 +314,8 @@ export function renderProposal(): string {
 <!-- 10 审阅状态板 -->
 <div class="section-card">
   <h2><span class="num">10</span>审阅状态板</h2>
-  <p>发出前需要 Jacky 逐项过目的开放项：</p>
-  <div class="review-board">
-    <div class="review-row">
-      <span class="review-id">R1</span>
-      <span class="review-text">credit 池要价 $2–3k 与提额数字（15–20M TPM / 500 并发）是否按此口径发给负责人</span>
-      <span class="review-owner">Jacky</span>
-      <span class="badge badge-pending">待审</span>
-    </div>
-    <div class="review-row">
-      <span class="review-id">R2</span>
-      <span class="review-text">预算表是否向 Moonshot 全量展示（含缺口），还是只展示 Ask 相关部分</span>
-      <span class="review-owner">Jacky</span>
-      <span class="badge badge-pending">待审</span>
-    </div>
-    <div class="review-row">
-      <span class="review-id">R3</span>
-      <span class="review-text">门票策略：drop-in 付费与否（影响「社区免费」观感）</span>
-      <span class="review-owner">Jacky</span>
-      <span class="badge badge-pending">待审</span>
-    </div>
-    <div class="review-row">
-      <span class="review-id">R4</span>
-      <span class="review-text">happy hour（酒）是否写进给 Moonshot 的版本（中国公司对酒精环节的品牌敏感度）</span>
-      <span class="review-owner">Jacky</span>
-      <span class="badge badge-pending">待审</span>
-    </div>
-    <div class="review-row">
-      <span class="review-id">R5</span>
-      <span class="review-text">锚点名单是否在提案中实名展示（vs "4 confirmed 10k+ builders"）</span>
-      <span class="review-owner">Jacky</span>
-      <span class="badge badge-pending">待审</span>
-    </div>
-    <div class="review-row">
-      <span class="review-id">R6</span>
-      <span class="review-text">特调菜单饮品名最终定稿（当前为占位创意）</span>
-      <span class="review-owner">Jacky</span>
-      <span class="badge badge-pending">待审</span>
-    </div>
-  </div>
+  <p>发出前需要 Jacky 逐项过目的开放项。状态与文本可编辑，评论会保存在本机。</p>
+  <div class="review-board" id="review-board-root"></div>
 </div>
 `;
 }

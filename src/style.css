@@ -362,21 +362,23 @@ body {
 /* ── Review Status Board ── */
 .review-board {
   margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.review-item {
+  border: 2px solid var(--black);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  padding: 12px 14px 14px;
 }
 
 .review-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  border: 2px solid var(--black);
-  margin-bottom: -2px;
-  background: var(--white);
-  transition: background 0.1s;
-}
-
-.review-row:hover {
-  background: var(--cream);
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .review-id {
@@ -386,9 +388,35 @@ body {
   flex-shrink: 0;
 }
 
+.review-status-select {
+  font-family: var(--font);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 2px solid var(--black);
+  padding: 3px 8px;
+  cursor: pointer;
+  appearance: auto;
+}
+
 .review-text {
-  flex: 1;
+  margin: 10px 0 0;
   font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.review-text-editing {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  font-family: var(--font);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  padding: 8px 10px;
+  border: 2px solid var(--acid);
+  background: var(--white);
+  outline: none;
+  resize: vertical;
 }
 
 .review-owner {
@@ -396,6 +424,99 @@ body {
   font-weight: 600;
   color: #666;
   flex-shrink: 0;
+}
+
+.review-row-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+
+.review-icon-btn {
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--black);
+  background: var(--white);
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 14px;
+}
+
+.review-icon-btn:hover {
+  background: var(--cream);
+}
+
+.review-comments {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 2px dashed #ccc;
+}
+
+.review-comments-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.review-comment {
+  border: 2px solid var(--black);
+  background: var(--cream);
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+
+.review-comment-meta {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #666;
+  margin-bottom: 4px;
+}
+
+.review-comment-text {
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.review-comment-empty {
+  font-size: 0.8rem;
+  color: #999;
+  margin-bottom: 8px;
+}
+
+.review-comment-form {
+  display: flex;
+  gap: 0;
+  margin-top: 4px;
+}
+
+.review-comment-input {
+  flex: 1;
+  padding: 8px 10px;
+  font-family: var(--font);
+  font-size: 0.88rem;
+  border: 2px solid var(--black);
+  outline: none;
+}
+
+.review-comment-input:focus {
+  box-shadow: inset 0 0 0 2px var(--acid);
+}
+
+.review-comment-btn {
+  padding: 8px 14px;
+  font-family: var(--font);
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: 2px solid var(--black);
+  border-left: none;
+  background: var(--acid);
+  cursor: pointer;
+}
+
+.review-comment-btn:hover {
+  background: var(--acid-dark);
 }
 
 /* ── Todo Tab ── */
@@ -481,6 +602,64 @@ body {
   margin-bottom: -3px;
   background: var(--white);
   transition: background 0.1s, transform 0.1s;
+}
+
+.todo-item:hover {
+  background: var(--cream);
+}
+
+.todo-item.dragging {
+  opacity: 0.45;
+}
+
+.todo-item.drag-over-before {
+  box-shadow: inset 0 4px 0 var(--acid);
+}
+
+.todo-item.drag-over-after {
+  box-shadow: inset 0 -4px 0 var(--acid);
+}
+
+.todo-drag-handle {
+  width: 28px;
+  height: 32px;
+  border: 2px solid var(--black);
+  background: var(--white);
+  cursor: grab;
+  font-size: 16px;
+  line-height: 1;
+  color: #444;
+  flex-shrink: 0;
+  user-select: none;
+  font-family: var(--font);
+}
+
+.todo-drag-handle:active {
+  cursor: grabbing;
+  background: var(--acid);
+}
+
+.todo-reorder {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.todo-move-btn {
+  width: 28px;
+  height: 16px;
+  border: 2px solid var(--black);
+  background: var(--white);
+  cursor: pointer;
+  font-size: 8px;
+  line-height: 1;
+  padding: 0;
+  font-family: var(--font);
+}
+
+.todo-move-btn:hover {
+  background: var(--acid);
 }
 
 .todo-item:hover {
@@ -683,5 +862,14 @@ body {
   .drink-item {
     flex-direction: column;
     gap: 2px;
+  }
+
+  .review-comment-form {
+    flex-direction: column;
+  }
+
+  .review-comment-btn {
+    border-left: 2px solid var(--black);
+    border-top: none;
   }
 }

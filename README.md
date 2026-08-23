@@ -8,8 +8,8 @@
 
 | 标签页 | 说明 |
 |--------|------|
-| **提案 · 审阅状态板** | 完整提案内容（为什么温哥华、活动形态、策展漏斗、Moonshot Ask、预算、Token Bar、风险红线、时间线）+ R1–R6 审阅状态板 |
-| **待办清单** | 添加 / 编辑 / 删除 / 完成切换；localStorage 持久化，刷新后保留数据 |
+| **提案 · 审阅状态板** | 完整提案内容（为什么温哥华、活动形态、策展漏斗、Moonshot Ask、预算、Token Bar、风险红线、时间线）+ 可工作的 R1–R6 审阅状态板：改状态、改文本、评论串，全部写入 localStorage |
+| **待办清单** | 通用列表组件：添加 / 完成切换 / 编辑 / 删除 / 拖动或上下键重排；localStorage 持久化，刷新后保留数据 |
 
 ## 本地运行
 
@@ -60,13 +60,14 @@ wrangler pages deploy dist --project-name=kimi-cafe-vancouver
 3. 将 `src/todos.ts` 中的 `localStorage` 调用替换为 fetch API
 4. 绑定 D1 到 Pages 项目
 
-代码架构已为此做好准备——`todos.ts` 将所有存储操作集中在 `loadTodos()` / `saveTodos()` 两个函数中。
+代码架构已为此做好准备——待办走通用 `list-component.ts`（`storageKey` + seed），审阅板走 `review-board.ts` 的 `loadReviewItems()` / `saveReviewItems()`。
 
 ## 技术栈
 
 - Vite + TypeScript（vanilla，无框架依赖）
 - neo-brutalism 设计（Space Grotesk 字体 · 硬边框 · 偏移阴影 · 高对比配色）
 - 零运行时依赖
+- `src/list-component.ts`：可复用清单（class / theme token / labels / features 可配）
 
 ## 红线
 
